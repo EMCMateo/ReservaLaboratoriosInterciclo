@@ -4,6 +4,7 @@ const authRoutes = require('./routes/auth.routes');
 const usuariosRoutes = require('./routes/usuarios.routes');
 const laboratoriosRoutes = require('./routes/laboratorios.routes');
 const equiposRoutes = require('./routes/equipos.routes');
+const horariosRoutes = require('./routes/horarios.routes');
 
 const app = express();
 
@@ -21,5 +22,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/laboratorios', laboratoriosRoutes);
 app.use('/api/equipos', equiposRoutes);
+app.use('/api/horarios', horariosRoutes);
 
-module.exports = app; 
+module.exports = app;
