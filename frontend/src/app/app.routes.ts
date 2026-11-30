@@ -9,6 +9,8 @@ import { Inicio } from './components/main-layout/inicio/inicio';
 import { CrudUsuariosPage } from './pages/crud-usuarios-page/crud-usuarios-page';
 import { CrudEquiposPage } from './pages/crud.equipos-page/crud.equipos-page';
 import { CrudLaboratorios } from './pages/crud.laboratorios/crud.laboratorios';
+import { CalendarioSemanalPage } from './pages/calendario-semanal/calendario-semanal';
+import { GestionHorariosPage } from './pages/gestion-horarios/gestion-horarios';
 
 export const routes: Routes = [
   {
@@ -22,42 +24,49 @@ export const routes: Routes = [
     children: [
       { path: '', component: Inicio, pathMatch: 'full' },
       {
+        path: 'calendario',
+        component: CalendarioSemanalPage
+      },
+      {
+        path: 'horarios',
+        canActivate: [roleGuard(['A'])],
+        component: GestionHorariosPage
+      },
+      {
         path: 'incidencias',
-        component : IncidenciasProto
+        component: IncidenciasProto
       },
       {
         path: 'notificaciones',
-        component : NotificacionesProto  
+        component: NotificacionesProto
       },
       {
         path: 'reportes',
         canActivate: [roleGuard(['A'])],
-        component : ReportesProto  
+        component: ReportesProto
       },
       {
         path: 'docentes',
         canActivate: [roleGuard(['A'])],
-        component : CrudUsuariosPage
+        component: CrudUsuariosPage
       },
       {
-        path :'estudiantes',
-        canActivate :[roleGuard(['A'])],
-        component : CrudUsuariosPage
-      },
-      {
-        path:'lab',
+        path: 'estudiantes',
         canActivate: [roleGuard(['A'])],
-        component : CrudLaboratorios
+        component: CrudUsuariosPage
       },
       {
-        path:'equipo',
+        path: 'lab',
         canActivate: [roleGuard(['A'])],
-        component : CrudEquiposPage
+        component: CrudLaboratorios
+      },
+      {
+        path: 'equipo',
+        canActivate: [roleGuard(['A'])],
+        component: CrudEquiposPage
       }
     ]
   },
   { path: '', redirectTo: 'main', pathMatch: 'full' },
-  
-  { path: '**', redirectTo: 'login' },
-  
+  { path: '**', redirectTo: 'login' }
 ];

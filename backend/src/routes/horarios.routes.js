@@ -4,6 +4,15 @@ const horariosController = require('../controllers/horarios.controller');
 const { verificarToken, permitirRoles } = require('../middlewares/auth.middleware');
 
 // Consulta de disponibilidad semanal por laboratorio
+
+// Listado de laboratorios para consulta de disponibilidad
+router.get(
+  '/laboratorios',
+  verificarToken,
+  permitirRoles('A', 'D', 'E'),
+  horariosController.listarLaboratorios
+);
+
 router.get(
   '/disponibilidad/:lab_codigo',
   verificarToken,

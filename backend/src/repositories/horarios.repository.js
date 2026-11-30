@@ -28,6 +28,30 @@ const contarEquiposOperativos = (labCodigo) => {
   });
 };
 
+const listarLaboratorios = () => {
+  return new Promise((resolve, reject) => {
+    const sql = `
+      SELECT 
+        l.lab_codigo,
+        l.lab_nombre,
+        l.lab_capacidad,
+        l.lab_software_usado,
+        l.lab_foto_url,
+        l.lab_estado,
+        l.LAB_UBICACIONES_ubi_codigo,
+        u.ubi_edificio,
+        u.ubi_piso
+      FROM LAB_LABORATORIOS l
+      INNER JOIN LAB_UBICACIONES u ON l.LAB_UBICACIONES_ubi_codigo = u.ubi_codigo
+      ORDER BY l.lab_codigo ASC
+    `;
+    db.all(sql, [], (err, rows) => {
+      if (err) return reject(err);
+      resolve(rows || []);
+    });
+  });
+};
+
 //  FRANJAS HORARIAS 
 
 const listarFranjasPorLaboratorio = (labCodigo) => {
@@ -298,5 +322,6 @@ module.exports = {
   crearBloqueo,
   eliminarBloqueo,
   listarBloqueosEnRango,
-  listarReservasActivasEnRango
+  listarReservasActivasEnRango,
+  listarLaboratorios
 };

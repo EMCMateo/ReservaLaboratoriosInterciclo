@@ -25,6 +25,8 @@ const ROLE_THEMES: Record<RolUsuario, { label: string; accentColor: string; soft
 };
 
 const NAV_ITEMS: { label: string; route: string; roles: RolUsuario[] }[] = [
+  { label: 'Disponibilidad Semanal', route: '/main/calendario', roles: ['A', 'D', 'E'] },
+  { label: 'Horarios y Bloqueos', route: '/main/horarios', roles: ['A'] },
   { label: 'Incidencias', route: '/main/incidencias', roles: ['A', 'D', 'E'] },
   { label: 'Notificaciones', route: '/main/notificaciones', roles: ['A', 'D', 'E'] },
   { label: 'Reportes Admin', route: '/main/reportes', roles: ['A'] },

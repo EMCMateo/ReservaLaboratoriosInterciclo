@@ -1,0 +1,209 @@
+<section class="horarios-page">
+  <header class="page-header">
+    <div>
+      <h1>Gestión de Horarios y Bloqueos</h1>
+      <p>Define franjas semanales habilitadas y bloqueos por clase fija, mantenimiento o feriado.</p>
+    </div>
+
+    <a class="btn-outline" routerLink="/main/calendario">Ver calendario semanal</a>
+  </header>
+
+  <div class="lab-selector-card">
+    <label for="labAdminSelect">Laboratorio a configurar:</label>
+    <select
+      id="labAdminSelect"
+      [value]="labSeleccionado() ?? ''"
+      (change)="onCambiarLaboratorio($any($event.target).value)"
+    >
+      @for (lab of laboratorios(); track lab.lab_codigo) {
+        <option [value]="lab.lab_codigo">{{ lab.lab_nombre }}</option>
+      }
+    </select>
+  </div>
+
+  @if (mensaje()) {
+    <div [class]="esError() ? 'banner-error' : 'banner-ok'">
+      {{ mensaje() }}
+    </div>
+  }
+
+  <div class="modules-grid">
+    <!-- MÓDULO 1: FRANJAS HORARIAS -->
+    <article class="panel-card">
+      <h2>{{ editFranjaId() ? 'Editar Franja Horaria #' + editFranjaId() : 'Nueva Franja Horaria' }}</h2>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="fraDia">Día de la semana</label>
+          <select
+            id="fraDia"
+            [value]="fraDiaSemana()"
+            (change)="fraDiaSemana.set(+$any($event.target).value)"
+          >
+            @for (d of diasSemana; track d.valor) {
+              <option [value]="d.valor">{{ d.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fraIni">Hora inicio</label>
+          <input
+            id="fraIni"
+            type="time"
+            [value]="fraHoraInicio()"
+            (input)="fraHoraInicio.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="field">
+          <label for="fraFin">Hora fin</label>
+          <input
+            id="fraFin"
+            type="time"
+            [value]="fraHoraFin()"
+            (input)="fraHoraFin.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-primary" (click)="guardarFranja()">
+          {{ editFranjaId() ? 'Actualizar franja' : 'Agregar franja' }}
+        </button>
+
+        @if (editFranjaId()) {
+          <button type="button" class="btn-cancel" (click)="cancelarEdicionFranja()">Cancelar</button>
+        }
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Horario</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (franjas().length === 0) {
+              <tr>
+                <td colspan="3" class="empty-cell">No hay franjas horarias registradas para este laboratorio.</td>
+              </tr>
+            } @else {
+              @for (f of franjas(); track f.fra_codigo) {
+                <tr>
+                  <td>{{ nombreDia(f.fra_dia_semana) }}</td>
+                  <td>{{ f.fra_hora_inicio }} - {{ f.fra_hora_fin }}</td>
+                  <td class="actions-cell">
+                    <button type="button" class="btn-sm edit" (click)="seleccionarFranja(f)">Editar</button>
+                    <button type="button" class="btn-sm delete" (click)="eliminarFranja(f.fra_codigo)">Eliminar</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- MÓDULO 2: BLOQUEOS -->
+    <article class="panel-card">
+      <h2>Registrar Bloqueo Puntual</h2>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="bloFecha">Fecha</label>
+          <input
+            id="bloFecha"
+            type="date"
+            [value]="bloFecha()"
+            (input)="bloFecha.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="field">
+          <label for="bloTipo">Tipo de bloqueo</label>
+          <select
+            id="bloTipo"
+            [value]="bloTipo()"
+            (change)="bloTipo.set($any($event.target).value)"
+          >
+            <option value="C">Clase fija (C)</option>
+            <option value="M">Mantenimiento (M)</option>
+            <option value="F">Feriado (F)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bloIni">Hora inicio</label>
+          <input
+            id="bloIni"
+            type="time"
+            [value]="bloHoraInicio()"
+            (input)="bloHoraInicio.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="field">
+          <label for="bloFin">Hora fin</label>
+          <input
+            id="bloFin"
+            type="time"
+            [value]="bloHoraFin()"
+            (input)="bloHoraFin.set($any($event.target).value)"
+          />
+        </div>
+
+        <div class="field full-width">
+          <label for="bloMotivo">Motivo</label>
+          <input
+            id="bloMotivo"
+            type="text"
+            placeholder="Ej: Clase fija de Redes II / Feriado nacional"
+            [value]="bloMotivo()"
+            (input)="bloMotivo.set($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-primary" (click)="registrarBloqueo()">Registrar bloqueo</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Horario</th>
+              <th>Tipo</th>
+              <th>Motivo</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (bloqueos().length === 0) {
+              <tr>
+                <td colspan="5" class="empty-cell">No hay bloqueos registrados para este laboratorio.</td>
+              </tr>
+            } @else {
+              @for (b of bloqueos(); track b.blo_codigo) {
+                <tr>
+                  <td>{{ b.blo_fecha }}</td>
+                  <td>{{ b.blo_hora_inicio }} - {{ b.blo_hora_fin }}</td>
+                  <td><span class="tag-tipo">{{ nombreTipoBloqueo(b.blo_tipo) }}</span></td>
+                  <td>{{ b.blo_motivo }}</td>
+                  <td class="actions-cell">
+                    <button type="button" class="btn-sm delete" (click)="eliminarBloqueo(b.blo_codigo)">Eliminar</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</section>

@@ -20,6 +20,16 @@ const formatearFechaUtc = (dateObj) => {
 
 //  FRANJAS HORARIAS 
 
+const listarLaboratorios = async (req, res) => {
+  try {
+    const laboratorios = await horariosRepository.listarLaboratorios();
+    return res.status(200).json({ ok: true, laboratorios });
+  } catch (error) {
+    console.error('Error al listar laboratorios:', error.message);
+    return res.status(500).json({ ok: false, mensaje: 'Error interno al obtener los laboratorios.' });
+  }
+};
+
 const listarFranjas = async (req, res) => {
   try {
     const labCodigo = Number(req.params.lab_codigo || req.query.lab_codigo);
@@ -448,5 +458,6 @@ module.exports = {
   listarBloqueos,
   crearBloqueo,
   eliminarBloqueo,
-  obtenerDisponibilidadSemanal
+  obtenerDisponibilidadSemanal,
+  listarLaboratorios
 };

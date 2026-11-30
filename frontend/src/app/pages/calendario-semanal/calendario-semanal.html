@@ -1,0 +1,112 @@
+<section class="cal-page">
+  <header class="cal-header">
+    <div>
+      <h1>Disponibilidad Semanal de Laboratorios</h1>
+      <p>Consulta las franjas habilitadas, reservas confirmadas y bloqueos operativos por semana.</p>
+    </div>
+
+    @if (esAdmin()) {
+      <a class="btn-admin-link" routerLink="/main/horarios">Configurar franjas y bloqueos</a>
+    }
+  </header>
+
+  <div class="controls-card">
+    <div class="control-group">
+      <label for="selectLab">Laboratorio</label>
+      <select
+        id="selectLab"
+        [value]="labSeleccionado() ?? ''"
+        (change)="onCambiarLaboratorio($any($event.target).value)"
+      >
+        @for (lab of laboratorios(); track lab.lab_codigo) {
+          <option [value]="lab.lab_codigo">
+            {{ lab.lab_nombre }} ({{ lab.lab_estado === 'D' ? 'Disponible' : 'En mantenimiento' }})
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="inputFecha">Semana de referencia</label>
+      <input
+        id="inputFecha"
+        type="date"
+        [value]="fechaReferencia()"
+        (change)="onCambiarFecha($any($event.target).value)"
+      />
+    </div>
+
+    <div class="week-nav">
+      <button type="button" class="btn-secondary" (click)="cambiarSemana(-7)">← Semana anterior</button>
+      <button type="button" class="btn-secondary" (click)="irASemanaActual()">Hoy</button>
+      <button type="button" class="btn-secondary" (click)="cambiarSemana(7)">Semana siguiente →</button>
+    </div>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert-error">{{ mensajeError() }}</div>
+  }
+
+  @if (disponibilidad(); as info) {
+    <div class="summary-bar">
+      <div class="summary-info">
+        <strong>{{ info.laboratorio.lab_nombre }}</strong>
+        <span>Semana del <b>{{ info.semana_inicio }}</b> al <b>{{ info.semana_fin }}</b></span>
+        <span>
+          Capacidad efectiva: <b>{{ info.laboratorio.capacidad_efectiva }}</b> puestos
+          ({{ info.laboratorio.equipos_operativos }} equipos operativos)
+        </span>
+      </div>
+
+      <div class="legend">
+        <span class="badge-legend libre">Libre</span>
+        <span class="badge-legend parcial">Parcial</span>
+        <span class="badge-legend pendiente">Pendiente</span>
+        <span class="badge-legend reservada">Reservada</span>
+        <span class="badge-legend bloqueado">Bloqueado</span>
+      </div>
+    </div>
+  }
+
+  @if (cargando()) {
+    <p class="loading-text">Cargando calendario semanal...</p>
+  } @else {
+    <div class="week-grid">
+      @for (dia of diasCalendario(); track dia.fecha) {
+        <article class="day-column">
+          <div class="day-header">
+            <h3>{{ dia.dia_nombre }}</h3>
+            <span>{{ dia.fecha }}</span>
+          </div>
+
+          <div class="slots-list">
+            @if (dia.franjas.length === 0) {
+              <p class="empty-slot">Sin franjas configuradas</p>
+            } @else {
+              @for (franja of dia.franjas; track franja.fra_codigo) {
+                <div class="slot-card" [class]="'estado-' + franja.estado.toLowerCase()">
+                  <div class="slot-time">{{ franja.fra_hora_inicio }} - {{ franja.fra_hora_fin }}</div>
+                  <div class="slot-status">{{ etiquetaEstado(franja.estado) }}</div>
+
+                  @if (franja.estado === 'LIBRE' || franja.estado === 'PARCIAL') {
+                    <div class="slot-detail">
+                      Cupos: {{ franja.cupos_disponibles }} / {{ franja.capacidad_total }}
+                    </div>
+                  }
+
+                  @if (franja.estado === 'BLOQUEADO') {
+                    <div class="slot-detail">
+                      <strong>{{ etiquetaTipoBloqueo(franja.tipo_bloqueo) }}:</strong> {{ franja.motivo }}
+                    </div>
+                  } @else if (franja.motivo) {
+                    <div class="slot-detail">{{ franja.motivo }}</div>
+                  }
+                </div>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
