@@ -1,0 +1,23 @@
+﻿# Dependencias
+node_modules/
+**/node_modules/
+
+# Compilados y caché Angular
+dist/
+**/dist/
+.angular/
+**/.angular/
+
+# Bases de datos locales y variables de entorno
+*.sqlite
+*.sqlite3
+*.db
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
