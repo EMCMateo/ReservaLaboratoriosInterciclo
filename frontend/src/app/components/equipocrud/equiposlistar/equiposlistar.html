@@ -1,1 +1,19 @@
-<p>equiposlistar works!</p>,
+<section class="card">
+  <h2>Equipos registrados</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Código</th><th>Tipo</th><th>Laboratorio</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+        @for (equipo of equipos(); track equipo.equ_id) {
+          <tr>
+            <td>{{ equipo.equ_codigo }}</td><td>{{ equipo.tip_descripcion }}</td><td>{{ equipo.lab_nombre }}</td>
+            <td>{{ equipo.equ_estado === 'O' ? 'Operativo' : equipo.equ_estado === 'D' ? 'Dañado' : 'En reparación' }}</td>
+            <td><button type="button" (click)="editar.emit(equipo)">Editar</button> <button type="button" class="danger" (click)="eliminar.emit(equipo)">Eliminar</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5">No hay equipos registrados.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

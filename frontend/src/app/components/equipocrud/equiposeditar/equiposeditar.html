@@ -1,1 +1,11 @@
-<p>equiposeditar works!</p>,
+<section class="card">
+  <h2>Editar equipo {{ equipo().equ_codigo }}</h2>
+  <div class="fields">
+    <label>Código del equipo<input type="number" min="1" max="9999" [value]="codigo()" (input)="codigo.set(codigoInput.value)" #codigoInput></label>
+    <label>Código del tipo<input type="number" min="1" [value]="tipo()" (input)="tipo.set(tipoInput.value)" #tipoInput></label>
+    <label>Laboratorio<select [value]="laboratorio()" (change)="laboratorio.set(labInput.value)" #labInput>@for (lab of laboratorios(); track lab.lab_codigo) { <option [value]="lab.lab_codigo">{{ lab.lab_nombre }}</option> }</select></label>
+    <label>Estado<select [value]="estado()" (change)="estado.set(estadoInput.value === 'D' ? 'D' : estadoInput.value === 'R' ? 'R' : 'O')" #estadoInput><option value="O">Operativo</option><option value="D">Dañado</option><option value="R">En reparación</option></select></label>
+  </div>
+  <button type="button" (click)="guardar()" [disabled]="guardando()">Guardar cambios</button>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+</section>

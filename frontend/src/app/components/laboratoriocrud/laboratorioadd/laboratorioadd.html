@@ -1,1 +1,13 @@
-<p>laboratorioadd works!</p>,
+<section class="card">
+  <h2>Crear laboratorio</h2>
+  <div class="fields">
+    <label>Nombre<input [value]="nombre()" (input)="nombre.set(nombreInput.value)" #nombreInput maxlength="150"></label>
+    <label>Código de ubicación<input type="number" min="1" [value]="ubicacion()" (input)="ubicacion.set(ubicacionInput.value)" #ubicacionInput></label>
+    <label>Capacidad<input type="number" min="1" max="99" [value]="capacidad()" (input)="capacidad.set(capacidadInput.value)" #capacidadInput></label>
+    <label>Software instalado<input [value]="software()" (input)="software.set(softwareInput.value)" #softwareInput maxlength="100"></label>
+    <label>URL de foto<input [value]="foto()" (input)="foto.set(fotoInput.value)" #fotoInput></label>
+    <label>Estado<select [value]="estado()" (change)="estado.set(estadoSelect.value === 'M' ? 'M' : 'D')" #estadoSelect><option value="D">Disponible</option><option value="M">En mantenimiento</option></select></label>
+  </div>
+  <button type="button" (click)="crear()" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Crear laboratorio' }}</button>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+</section>

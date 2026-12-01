@@ -1,3 +1,6 @@
 :host {
   display: block;
 }
+.card { margin-block: 1rem; padding: 1rem; border: 1px solid #fecaca; border-radius: 12px; background: #fff7f7; }
+button { padding: .55rem; }
+.danger { color: #b91c1c; }

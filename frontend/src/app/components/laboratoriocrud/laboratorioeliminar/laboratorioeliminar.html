@@ -1,1 +1,5 @@
-<p>laboratorioeliminar works!</p>,
+<section class="card warning">
+  <p>Eliminar laboratorio: <strong>{{ laboratorio().lab_nombre }}</strong></p>
+  <button type="button" class="danger" (click)="eliminar()" [disabled]="eliminando()">{{ eliminando() ? 'Eliminando…' : 'Confirmar eliminación' }}</button>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+</section>

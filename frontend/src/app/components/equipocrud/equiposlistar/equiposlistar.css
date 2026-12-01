@@ -1,3 +1,9 @@
 :host {
   display: block;
 }
+.card { margin-block: 1rem; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; background: white; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .65rem; border-bottom: 1px solid #e2e8f0; }
+button { padding: .45rem .6rem; }
+.danger { color: #b91c1c; }

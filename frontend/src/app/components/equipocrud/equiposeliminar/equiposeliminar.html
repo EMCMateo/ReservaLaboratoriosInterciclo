@@ -1,1 +1,5 @@
-<p>equiposeliminar works!</p>,
+<section class="card warning">
+  <p>Eliminar equipo: <strong>{{ equipo().equ_codigo }}</strong></p>
+  <button type="button" class="danger" (click)="eliminar()" [disabled]="eliminando()">{{ eliminando() ? 'Eliminando…' : 'Confirmar eliminación' }}</button>
+  @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }
+</section>
