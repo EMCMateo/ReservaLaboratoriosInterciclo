@@ -1,4 +1,119 @@
-<section class="proto-card">
-  <h2>Prototipo · Reportes (Administrador)</h2>
-  <p>Esquema visual de ocupación por laboratorio y equipos con más incidencias.</p>
+<section class="reportes-page">
+  <div class="header-row">
+    <h2>Reportes de Administración</h2>
+    <button type="button" (click)="cargarReportes()" [disabled]="cargando()">
+      Actualizar
+    </button>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-error">{{ mensajeError() }}</div>
+  }
+
+  @if (cargando()) {
+    <p>Cargando reportes...</p>
+  } @else if (reporte(); as data) {
+    <div class="grid-kpis">
+      <div class="card kpi">
+        <span class="kpi-label">Laboratorios</span>
+        <strong class="kpi-value">{{ data.resumen.total_laboratorios }}</strong>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Equipos</span>
+        <strong class="kpi-value">{{ data.resumen.total_equipos }}</strong>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Reservas</span>
+        <strong class="kpi-value">{{ data.resumen.total_reservas }}</strong>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Incidencias</span>
+        <strong class="kpi-value">{{ data.resumen.total_incidencias }}</strong>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Notificaciones</span>
+        <strong class="kpi-value">{{ data.resumen.total_notificaciones }}</strong>
+      </div>
+    </div>
+
+    <div class="grid-desglose">
+      <div class="card">
+        <h3>Reservas por estado</h3>
+        @if (data.reservasPorEstado.length === 0) {
+          <p>Sin datos de reservas.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Estado</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.reservasPorEstado; track item.res_estado) {
+                <tr>
+                  <td>{{ etiquetaEstadoReserva(item.res_estado) }}</td>
+                  <td>{{ item.cantidad }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="card">
+        <h3>Incidencias por prioridad</h3>
+        @if (data.incidenciasPorPrioridad.length === 0) {
+          <p>Sin datos de incidencias.</p>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th>Prioridad</th>
+                <th>Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of data.incidenciasPorPrioridad; track item.inc_prioridad) {
+                <tr>
+                  <td>{{ etiquetaPrioridad(item.inc_prioridad) }}</td>
+                  <td>{{ item.cantidad }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Actividad por laboratorio</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Laboratorio</th>
+              <th>Capacidad</th>
+              <th>Equipos</th>
+              <th>Reservas</th>
+              <th>Incidencias</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (lab of data.porLaboratorio; track lab.lab_codigo) {
+              <tr>
+                <td>{{ lab.lab_codigo }}</td>
+                <td>{{ lab.lab_nombre }}</td>
+                <td>{{ lab.lab_capacidad }}</td>
+                <td>{{ lab.total_equipos }}</td>
+                <td>{{ lab.total_reservas }}</td>
+                <td>{{ lab.total_incidencias }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
 </section>

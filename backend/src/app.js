@@ -8,6 +8,7 @@ const horariosRoutes = require('./routes/horarios.routes');
 const reservasRoutes = require('./routes/reservas.routes');
 const incidenciasRoutes = require('./routes/incidencias.routes');
 const notificacionesRoutes = require('./routes/notificaciones.routes');
+const reportesRoutes = require('./routes/reportes.routes');
 
 const app = express();
 
@@ -29,5 +30,6 @@ app.use('/api/horarios', horariosRoutes);
 app.use('/api/reservas', reservasRoutes);
 app.use('/api/incidencias', incidenciasRoutes);
 app.use('/api/notificaciones', notificacionesRoutes);
+app.use('/api/reportes', reportesRoutes);
 
 module.exports = app;
