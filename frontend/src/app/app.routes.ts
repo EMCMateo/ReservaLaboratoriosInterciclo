@@ -11,6 +11,8 @@ import { CrudEquiposPage } from './pages/crud.equipos-page/crud.equipos-page';
 import { CrudLaboratorios } from './pages/crud.laboratorios/crud.laboratorios';
 import { CalendarioSemanalPage } from './pages/calendario-semanal/calendario-semanal';
 import { GestionHorariosPage } from './pages/gestion-horarios/gestion-horarios';
+import { ReservasUsuarioPage } from './pages/reservas-usuario/reservas-usuario';
+import { GestionReservasAdminPage } from './pages/gestion-reservas/gestion-reservas';
 
 export const routes: Routes = [
   {
@@ -26,6 +28,16 @@ export const routes: Routes = [
       {
         path: 'calendario',
         component: CalendarioSemanalPage
+      },
+      {
+        path: 'reservas',
+        canActivate: [roleGuard(['D', 'E'])],
+        component: ReservasUsuarioPage
+      },
+      {
+        path: 'gestion-reservas',
+        canActivate: [roleGuard(['A'])],
+        component: GestionReservasAdminPage
       },
       {
         path: 'horarios',

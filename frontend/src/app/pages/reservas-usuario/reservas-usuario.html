@@ -1,0 +1,182 @@
+<section class="res-page">
+  <header class="page-header">
+    <div>
+      <h1>{{ esDocente() ? 'Reserva de Laboratorio Completo' : 'Reserva de Puesto / Equipo' }}</h1>
+      <p>
+        {{
+          esDocente()
+            ? 'Solicita un laboratorio completo indicando asignatura y actividad. Quedará pendiente de aprobación administrativa.'
+            : 'Selecciona un laboratorio, franja horaria y equipo operativo para confirmar tu puesto al instante.'
+        }}
+      </p>
+    </div>
+  </header>
+
+  @if (mensaje()) {
+    <div [class]="esError() ? 'banner-error' : 'banner-ok'">
+      {{ mensaje() }}
+    </div>
+  }
+
+  <!-- FORMULARIO DE NUEVA RESERVA -->
+  <article class="card-panel">
+    <h2>Nueva Solicitud</h2>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="resLab">Laboratorio</label>
+        <select
+          id="resLab"
+          [value]="labSeleccionado() ?? ''"
+          (change)="onCambiarLaboratorio($any($event.target).value)"
+        >
+          @for (lab of laboratorios(); track lab.lab_codigo) {
+            <option [value]="lab.lab_codigo">{{ lab.lab_nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="resFecha">Fecha</label>
+        <input
+          id="resFecha"
+          type="date"
+          [value]="fechaSeleccionada()"
+          (change)="onCambiarFecha($any($event.target).value)"
+        />
+      </div>
+
+      <div class="field">
+        <label for="resFranja">Franja horaria</label>
+        <select
+          id="resFranja"
+          [value]="franjaSeleccionadaId() ?? ''"
+          (change)="onCambiarFranja($any($event.target).value)"
+        >
+          @if (franjasDelDia().length === 0) {
+            <option value="">Sin franjas habilitadas en esta fecha</option>
+          } @else {
+            @for (f of franjasDelDia(); track f.fra_codigo) {
+              <option
+                [value]="f.fra_codigo"
+                [disabled]="f.estado === 'BLOQUEADO' || f.estado === 'RESERVADA' || (esDocente() && f.estado === 'PARCIAL')"
+              >
+                {{ f.fra_hora_inicio }} - {{ f.fra_hora_fin }} ({{ f.estado }})
+              </option>
+            }
+          }
+        </select>
+      </div>
+
+      @if (esDocente()) {
+        <div class="field">
+          <label for="resAsg">Asignatura</label>
+          <select
+            id="resAsg"
+            [value]="asignaturaSeleccionada() ?? ''"
+            (change)="asignaturaSeleccionada.set(+$any($event.target).value)"
+          >
+            @for (asg of asignaturas(); track asg.asg_codigo) {
+              <option [value]="asg.asg_codigo">{{ asg.asg_nombre }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (esEstudiante()) {
+        <div class="field">
+          <label for="resEquipo">Equipo / Puesto</label>
+          <select
+            id="resEquipo"
+            [value]="equipoSeleccionado() ?? ''"
+            (change)="equipoSeleccionado.set(+$any($event.target).value)"
+          >
+            @if (equiposDisponibles().length === 0) {
+              <option value="">Selecciona una franja disponible</option>
+            } @else {
+              @for (eq of equiposDisponibles(); track eq.equ_id) {
+                <option [value]="eq.equ_id" [disabled]="eq.disponible === 0">
+                  Equipo #{{ eq.equ_codigo }} ({{ eq.tip_descripcion }}) -
+                  {{ eq.disponible === 1 ? 'Disponible' : 'No disponible' }}
+                </option>
+              }
+            }
+          </select>
+        </div>
+      }
+
+      <div class="field full-width">
+        <label for="resMotivo">
+          {{ esDocente() ? 'Motivo / Actividad académica (obligatorio)' : 'Motivo (opcional)' }}
+        </label>
+        <input
+          id="resMotivo"
+          type="text"
+          [placeholder]="esDocente() ? 'Ej: Práctica de laboratorio de Redes II' : 'Ej: Práctica individual'"
+          [value]="motivo()"
+          (input)="motivo.set($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn-primary" [disabled]="cargando()" (click)="enviarReserva()">
+        {{ cargando() ? 'Procesando...' : esDocente() ? 'Enviar solicitud' : 'Confirmar reserva' }}
+      </button>
+    </div>
+  </article>
+
+  <!-- HISTORIAL DE MIS RESERVAS -->
+  <article class="card-panel">
+    <h2>Mis Reservas</h2>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Laboratorio</th>
+            <th>Modalidad</th>
+            <th>Fecha y horario</th>
+            <th>Detalle</th>
+            <th>Estado</th>
+            <th>Respuesta Admin</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (misReservas().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-cell">Aún no tienes reservas registradas.</td>
+            </tr>
+          } @else {
+            @for (r of misReservas(); track r.res_codigo) {
+              <tr>
+                <td>{{ r.res_codigo }}</td>
+                <td>{{ r.lab_nombre }}</td>
+                <td>{{ r.res_tipo === 'L' ? 'Laboratorio completo' : 'Puesto #' + r.equ_codigo }}</td>
+                <td>{{ r.res_fecha }} ({{ r.res_hora_inicio }} - {{ r.res_hora_fin }})</td>
+                <td>{{ r.asg_nombre || r.res_motivo || '—' }}</td>
+                <td>
+                  <span class="status-pill" [class]="'st-' + r.res_estado.toLowerCase()">
+                    {{ etiquetaEstado(r.res_estado) }}
+                  </span>
+                </td>
+                <td>{{ r.res_mensaje_admin || '—' }}</td>
+                <td>
+                  @if (r.res_estado === 'P' || r.res_estado === 'A') {
+                    <button type="button" class="btn-cancel-sm" (click)="cancelar(r.res_codigo)">
+                      Cancelar
+                    </button>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

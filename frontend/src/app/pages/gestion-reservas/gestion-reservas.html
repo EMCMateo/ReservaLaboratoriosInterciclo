@@ -1,0 +1,138 @@
+<section class="admin-res-page">
+  <header class="page-header">
+    <div>
+      <h1>Gestión de Solicitudes y Reservas</h1>
+      <p>Aprueba o rechaza solicitudes docentes de laboratorio completo y supervisa las reservas registradas.</p>
+    </div>
+  </header>
+
+  <div class="filters-card">
+    <div class="field">
+      <label for="filtroEstado">Estado</label>
+      <select
+        id="filtroEstado"
+        [value]="filtroEstado()"
+        (change)="filtroEstado.set($any($event.target).value); cargarReservas()"
+      >
+        <option value="P">Pendientes de aprobación</option>
+        <option value="">Todas las reservas</option>
+        <option value="A">Aprobadas</option>
+        <option value="R">Rechazadas</option>
+        <option value="C">Canceladas</option>
+        <option value="F">Finalizadas</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="filtroLab">Laboratorio</label>
+      <select
+        id="filtroLab"
+        [value]="filtroLab()"
+        (change)="filtroLab.set($any($event.target).value); cargarReservas()"
+      >
+        <option value="">Todos los laboratorios</option>
+        @for (lab of laboratorios(); track lab.lab_codigo) {
+          <option [value]="lab.lab_codigo">{{ lab.lab_nombre }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (mensaje()) {
+    <div [class]="esError() ? 'banner-error' : 'banner-ok'">
+      {{ mensaje() }}
+    </div>
+  }
+
+  <!-- PANEL DE RESOLUCIÓN DE SOLICITUD PENDIENTE -->
+  @if (reservaEnRevision(); as sol) {
+    <article class="review-card">
+      <h2>Revisando Solicitud #{{ sol.res_codigo }}</h2>
+      <p class="review-meta">
+        <strong>Solicitante:</strong> {{ sol.solicitante }} |
+        <strong>Laboratorio:</strong> {{ sol.lab_nombre }} |
+        <strong>Fecha:</strong> {{ sol.res_fecha }} ({{ sol.res_hora_inicio }} - {{ sol.res_hora_fin }}) |
+        <strong>Asignatura:</strong> {{ sol.asg_nombre || 'N/A' }}
+      </p>
+      <p class="review-meta"><strong>Motivo:</strong> {{ sol.res_motivo || 'Sin motivo especificado' }}</p>
+
+      <div class="field">
+        <label for="msgAdmin">Mensaje de respuesta para el docente (obligatorio al rechazar)</label>
+        <input
+          id="msgAdmin"
+          type="text"
+          placeholder="Ej: Aprobado, laboratorio asignado / Rechazado por mantenimiento"
+          [value]="mensajeResolucion()"
+          (input)="mensajeResolucion.set($any($event.target).value)"
+        />
+      </div>
+
+      <div class="review-actions">
+        <button type="button" class="btn-approve" (click)="procesarSolicitud('A')">Aprobar solicitud</button>
+        <button type="button" class="btn-reject" (click)="procesarSolicitud('R')">Rechazar solicitud</button>
+        <button type="button" class="btn-neutral" (click)="cerrarRevision()">Cancelar</button>
+      </div>
+    </article>
+  }
+
+  <!-- TABLA DE RESERVAS -->
+  <article class="table-card">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Solicitante</th>
+            <th>Tipo</th>
+            <th>Laboratorio</th>
+            <th>Fecha y Horario</th>
+            <th>Asignatura / Motivo</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (reservas().length === 0) {
+            <tr>
+              <td colspan="8" class="empty-cell">No hay reservas que coincidan con el filtro seleccionado.</td>
+            </tr>
+          } @else {
+            @for (r of reservas(); track r.res_codigo) {
+              <tr>
+                <td>{{ r.res_codigo }}</td>
+                <td>{{ r.solicitante }} ({{ r.solicitante_rol }})</td>
+                <td>{{ r.res_tipo === 'L' ? 'Lab. completo' : 'Puesto #' + r.equ_codigo }}</td>
+                <td>{{ r.lab_nombre }}</td>
+                <td>{{ r.res_fecha }} ({{ r.res_hora_inicio }} - {{ r.res_hora_fin }})</td>
+                <td>
+                  @if (r.asg_nombre) {
+                    <strong>{{ r.asg_nombre }}:</strong>
+                  }
+                  {{ r.res_motivo || '—' }}
+                </td>
+                <td>
+                  <span class="status-pill" [class]="'st-' + r.res_estado.toLowerCase()">
+                    {{ etiquetaEstado(r.res_estado) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  @if (r.res_estado === 'P') {
+                    <button type="button" class="btn-sm review" (click)="abrirRevision(r)">Revisar</button>
+                  }
+                  @if (r.res_estado === 'P' || r.res_estado === 'A') {
+                    <button type="button" class="btn-sm cancel" (click)="cancelarReservaAdmin(r.res_codigo)">
+                      Cancelar
+                    </button>
+                  }
+                  @if (r.res_estado !== 'P' && r.res_estado !== 'A') {
+                    <span>—</span>
+                  }
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
