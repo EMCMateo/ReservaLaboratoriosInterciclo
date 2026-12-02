@@ -1,14 +1,135 @@
-<section class="proto-card">
-  <h2>Prototipo · Incidencias</h2>
-  <p>Sesión iniciada como <strong>{{ usuario()?.usu_usuario }}</strong>.</p>
+<section class="incidencias-page">
+  <h2>Gestión de Incidencias</h2>
 
-  @if (usuario()?.usu_rol === 'A') {
-    <p class="hint">Modo Administrador: gestión y cambio de estado de incidencias y equipos.</p>
-  } @else if (usuario()?.usu_rol === 'D') {
-    <p class="hint">Modo Docente: reporte y consulta de incidencias relacionadas con equipos.</p>
-  } @else if (usuario()?.usu_rol === 'E') {
-    <p class="hint">Modo Estudiante: reporte y consulta de incidencias relacionadas con equipos.</p>
+  @if (mensajeExito()) {
+    <div class="alert alert-success">{{ mensajeExito() }}</div>
+  }
+  @if (mensajeError()) {
+    <div class="alert alert-error">{{ mensajeError() }}</div>
+  }
+
+  <form class="card form-incidencia" (ngSubmit)="registrarIncidencia()">
+    <h3>Reportar incidencia</h3>
+    <div class="grid-form">
+      <label>
+        ID Equipo
+        <input
+          type="number"
+          min="1"
+          [(ngModel)]="equipoId"
+          name="equipoId"
+          placeholder="Ej. 1"
+          required
+        />
+      </label>
+
+      <label>
+        Prioridad
+        <select [(ngModel)]="prioridad" name="prioridad">
+          <option value="B">Baja (B)</option>
+          <option value="M">Media (M)</option>
+          <option value="A">Alta (A)</option>
+        </select>
+      </label>
+
+      <label class="full-col">
+        Descripción del problema
+        <textarea
+          rows="3"
+          [(ngModel)]="descripcion"
+          name="descripcion"
+          placeholder="Describe la falla en el equipo..."
+          required
+        ></textarea>
+      </label>
+    </div>
+
+    <button type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando...' : 'Registrar incidencia' }}
+    </button>
+  </form>
+
+  <div class="card filtros-bar">
+    <select [(ngModel)]="filtroPrioridad" name="filtroPrioridad" (change)="cargarIncidencias()">
+      <option value="">Todas las prioridades</option>
+      <option value="A">Alta</option>
+      <option value="M">Media</option>
+      <option value="B">Baja</option>
+    </select>
+
+    <input
+      type="number"
+      min="1"
+      [(ngModel)]="filtroEquipoId"
+      name="filtroEquipoId"
+      placeholder="Filtrar por ID equipo"
+    />
+
+    <button type="button" (click)="cargarIncidencias()">Filtrar</button>
+  </div>
+
+  @if (cargando()) {
+    <p>Cargando incidencias...</p>
+  } @else if (incidencias().length === 0) {
+    <p>No hay incidencias registradas.</p>
   } @else {
-    <p class="hint">No hay una sesión activa.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Equipo</th>
+            <th>Laboratorio</th>
+            <th>Prioridad</th>
+            <th>Descripción</th>
+            <th>Reportado por</th>
+            <th>Creada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of incidencias(); track item.inc_codigo) {
+            <tr>
+              <td>{{ item.inc_codigo }}</td>
+              <td>{{ item.equ_codigo }} (ID {{ item.LAB_EQUIPOS_equ_id }})</td>
+              <td>{{ item.lab_nombre }}</td>
+              <td>
+                @if (editandoId() === item.inc_codigo) {
+                  <select [(ngModel)]="editPrioridad" name="editPrioridad_{{ item.inc_codigo }}">
+                    <option value="B">Baja</option>
+                    <option value="M">Media</option>
+                    <option value="A">Alta</option>
+                  </select>
+                } @else {
+                  {{ etiquetaPrioridad(item.inc_prioridad) }}
+                }
+              </td>
+              <td>
+                @if (editandoId() === item.inc_codigo) {
+                  <input
+                    type="text"
+                    [(ngModel)]="editDescripcion"
+                    name="editDescripcion_{{ item.inc_codigo }}"
+                  />
+                } @else {
+                  {{ item.inc_descripcion }}
+                }
+              </td>
+              <td>{{ item.reportado_por }}</td>
+              <td>{{ item.inc_creado_en }}</td>
+              <td class="acciones">
+                @if (editandoId() === item.inc_codigo) {
+                  <button type="button" (click)="guardarEdicion(item.inc_codigo)">Guardar</button>
+                  <button type="button" (click)="cancelarEdicion()">Cancelar</button>
+                } @else {
+                  <button type="button" (click)="iniciarEdicion(item)">Editar</button>
+                  <button type="button" (click)="eliminar(item.inc_codigo)">Eliminar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </section>
