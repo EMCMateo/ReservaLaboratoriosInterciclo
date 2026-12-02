@@ -6,6 +6,7 @@ const laboratoriosRoutes = require('./routes/laboratorios.routes');
 const equiposRoutes = require('./routes/equipos.routes');
 const horariosRoutes = require('./routes/horarios.routes');
 const reservasRoutes = require('./routes/reservas.routes');
+const incidenciasRoutes = require('./routes/incidencias.routes');
 
 const app = express();
 
@@ -25,5 +26,6 @@ app.use('/api/laboratorios', laboratoriosRoutes);
 app.use('/api/equipos', equiposRoutes);
 app.use('/api/horarios', horariosRoutes);
 app.use('/api/reservas', reservasRoutes);
+app.use('/api/incidencias', incidenciasRoutes);
 
 module.exports = app;
