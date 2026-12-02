@@ -1,9 +1,47 @@
-<section class="proto-card">
-  <h2>Prototipo · Notificaciones</h2>
-  @if (usuario(); as cuenta) {
-    <p>Bandeja de <strong>{{ cuenta.usu_usuario }}</strong>.</p>
-    <p class="hint">Las notificaciones se cargarán para esta cuenta (código {{ cuenta.usu_codigo }}).</p>
+<section class="notificaciones-page">
+  <div class="header-row">
+    <h2>Notificaciones</h2>
+    <button type="button" (click)="cargarNotificaciones()" [disabled]="cargando()">
+      Actualizar
+    </button>
+  </div>
+
+  @if (mensajeError()) {
+    <div class="alert alert-error">{{ mensajeError() }}</div>
+  }
+
+  <div class="card filtros-bar">
+    <select [(ngModel)]="filtroTipo" name="filtroTipo" (change)="cargarNotificaciones()">
+      <option value="">Todos los tipos</option>
+      <option value="I">Incidencias (I)</option>
+      <option value="N">Reservas / General (N)</option>
+    </select>
+  </div>
+
+  @if (cargando()) {
+    <p>Cargando notificaciones...</p>
+  } @else if (notificaciones().length === 0) {
+    <p>No hay notificaciones disponibles.</p>
   } @else {
-    <p class="hint">No hay una sesión activa.</p>
+    <div class="lista-notificaciones">
+      @for (notif of notificaciones(); track notif.not_codigo) {
+        <article class="card notif-item">
+          <div class="notif-meta">
+            <span class="badge">{{ etiquetaTipo(notif.not_tipo) }} ({{ notif.not_tipo }})</span>
+            <span class="fecha">{{ notif.not_creada_en }}</span>
+          </div>
+          <p class="notif-mensaje">{{ notif.not_mensaje }}</p>
+          <div class="notif-refs">
+            <span>#{{ notif.not_codigo }}</span>
+            @if (notif.LAB_INCIDENCIAS_inc_codigo) {
+              <span>Incidencia #{{ notif.LAB_INCIDENCIAS_inc_codigo }}</span>
+            }
+            @if (notif.LAB_RESERVAS_res_codigo) {
+              <span>Reserva #{{ notif.LAB_RESERVAS_res_codigo }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
   }
 </section>

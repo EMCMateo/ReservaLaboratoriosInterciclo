@@ -1,6 +1,81 @@
-.proto-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 1.25rem;
+.notificaciones-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.filtros-bar {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+select,
+button {
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #9ca3af;
+}
+
+.lista-notificaciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.notif-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.notif-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.badge {
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.fecha,
+.notif-refs {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.notif-mensaje {
+  margin: 0.25rem 0;
+}
+
+.notif-refs {
+  display: flex;
+  gap: 1rem;
+}
+
+.alert-error {
+  padding: 0.65rem 0.9rem;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #991b1b;
 }
