@@ -6,7 +6,16 @@ const validar = (body) => {
   const ubicacion = Number(body.LAB_UBICACIONES_ubi_codigo);
   const capacidad = Number(body.lab_capacidad);
   const estado = body.lab_estado;
-  const foto = body.lab_foto_url == null ? null : String(body.lab_foto_url).trim();
+  if (body.lab_foto_url != null && typeof body.lab_foto_url !== 'string') {
+    return { error: 'lab_foto_url debe ser una ruta o una URL HTTPS.' };
+  }
+  const fotoEntrada = body.lab_foto_url == null ? '' : body.lab_foto_url.trim();
+  const rutaLocal = /^\/?img\/laboratorios\/[\w.-]+\.(?:png|jpe?g|webp|avif)$/i.test(fotoEntrada);
+  const urlSegura = /^https:\/\/\S+$/i.test(fotoEntrada);
+  if (fotoEntrada.length > 500 || (fotoEntrada && !rutaLocal && !urlSegura)) {
+    return { error: 'lab_foto_url debe apuntar a /img/laboratorios/ y usar PNG, JPG, WEBP o AVIF, o ser una URL HTTPS (máximo 500 caracteres).' };
+  }
+  const foto = rutaLocal ? `/${fotoEntrada.replace(/^\/+/, '')}` : fotoEntrada || null;
   if (!nombre || nombre.length > 150) return { error: 'lab_nombre es obligatorio y admite hasta 150 caracteres.' };
   if (!Number.isInteger(ubicacion) || ubicacion < 1) return { error: 'LAB_UBICACIONES_ubi_codigo debe ser un código válido.' };
   if (!Number.isInteger(capacidad) || capacidad < 1 || capacidad > 99) return { error: 'lab_capacidad debe ser un entero entre 1 y 99.' };

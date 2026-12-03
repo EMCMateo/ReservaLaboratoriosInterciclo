@@ -7,3 +7,4 @@ table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .65rem; border-bottom: 1px solid #e2e8f0; }
 button { margin-right: .35rem; padding: .45rem .6rem; }
 .danger { color: #b91c1c; }
+.lab-thumbnail { display: block; width: 84px; height: 56px; object-fit: cover; border-radius: 7px; background: #f1f5f9; }

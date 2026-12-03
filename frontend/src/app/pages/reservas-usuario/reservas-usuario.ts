@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/services/auth.service';
 import { FranjaDisponibilidad, HorariosService } from '../../core/services/horarios.service';
-import { Laboratorio } from '../../core/services/laboratorios.service';
+import { Laboratorio, laboratorioImagenSrc, usarImagenAlternativa } from '../../core/services/laboratorios.service';
 import {
   AsignaturaItem,
   CrearReservaInput,
@@ -34,6 +34,7 @@ export class ReservasUsuarioPage {
 
   // Campos del formulario
   readonly labSeleccionado = signal<number | null>(null);
+  readonly laboratorioSeleccionado = computed(() => this.laboratorios().find((lab) => lab.lab_codigo === this.labSeleccionado()) ?? null);
   readonly fechaSeleccionada = signal<string>(this.obtenerFechaHoyLocal());
   readonly franjaSeleccionadaId = signal<number | null>(null);
   readonly asignaturaSeleccionada = signal<number | null>(null);
@@ -47,6 +48,9 @@ export class ReservasUsuarioPage {
   readonly franjaActual = computed(() =>
     this.franjasDelDia().find((f) => f.fra_codigo === this.franjaSeleccionadaId()) ?? null
   );
+
+  imagenSrc(foto: string | null): string { return laboratorioImagenSrc(foto); }
+  manejarErrorImagen(event: Event): void { usarImagenAlternativa(event); }
 
   constructor() {
     this.inicializarDatos();

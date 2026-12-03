@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+  <title id="title">Fotografía no disponible</title>
+  <desc id="desc">Ilustración de un laboratorio de computación</desc>
+  <rect width="800" height="450" fill="#eef2f7"/>
+  <rect x="90" y="94" width="620" height="270" rx="20" fill="#fff" stroke="#cbd5e1" stroke-width="8"/>
+  <path d="M130 300h540v34H130z" fill="#94a3b8"/>
+  <path d="M178 300V205h160v95m44 0V175h196v125" fill="#dbeafe" stroke="#64748b" stroke-width="12"/>
+  <path d="M203 226h52m-52 31h52m158-50h126m-126 36h126m-126 36h126" stroke="#93c5fd" stroke-width="12" stroke-linecap="round"/>
+  <path d="M125 365h550" stroke="#64748b" stroke-width="12" stroke-linecap="round"/>
+  <text x="400" y="414" fill="#475569" font-family="Arial,sans-serif" font-size="24" text-anchor="middle">Foto del laboratorio</text>
+</svg>

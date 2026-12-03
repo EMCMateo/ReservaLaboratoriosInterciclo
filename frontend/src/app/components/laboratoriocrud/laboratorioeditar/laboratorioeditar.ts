@@ -1,5 +1,5 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
-import { Laboratorio, LaboratorioInput, LaboratoriosService } from '../../../core/services/laboratorios.service';
+import { Laboratorio, LaboratorioInput, LaboratoriosService, laboratorioImagenSrc, usarImagenAlternativa } from '../../../core/services/laboratorios.service';
 
 @Component({
   selector: 'app-laboratorioeditar',
@@ -20,6 +20,9 @@ export class Laboratorioeditar {
   readonly estado = signal<'D' | 'M'>('D');
   readonly mensaje = signal('');
   readonly guardando = signal(false);
+
+  imagenSrc(foto: string): string { return laboratorioImagenSrc(foto); }
+  manejarErrorImagen(event: Event): void { usarImagenAlternativa(event); }
 
   constructor() {
     effect(() => {

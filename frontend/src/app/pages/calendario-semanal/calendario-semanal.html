@@ -49,6 +49,9 @@
 
   @if (disponibilidad(); as info) {
     <div class="summary-bar">
+      @if (laboratorioSeleccionado(); as lab) {
+        <img class="lab-summary-photo" [src]="imagenSrc(lab.lab_foto_url)" (error)="manejarErrorImagen($event)" [alt]="'Foto de ' + lab.lab_nombre">
+      }
       <div class="summary-info">
         <strong>{{ info.laboratorio.lab_nombre }}</strong>
         <span>Semana del <b>{{ info.semana_inicio }}</b> al <b>{{ info.semana_fin }}</b></span>

@@ -5,8 +5,13 @@
     <label>Código de ubicación<input type="number" min="1" [value]="ubicacion()" (input)="ubicacion.set(ubicacionInput.value)" #ubicacionInput></label>
     <label>Capacidad<input type="number" min="1" max="99" [value]="capacidad()" (input)="capacidad.set(capacidadInput.value)" #capacidadInput></label>
     <label>Software instalado<input [value]="software()" (input)="software.set(softwareInput.value)" #softwareInput maxlength="100"></label>
-    <label>URL de foto<input [value]="foto()" (input)="foto.set(fotoInput.value)" #fotoInput></label>
     <label>Estado<select [value]="estado()" (change)="estado.set(estadoSelect.value === 'M' ? 'M' : 'D')" #estadoSelect><option value="D">Disponible</option><option value="M">En mantenimiento</option></select></label>
+  </div>
+  <div class="photo-field">
+    <label for="labFotoEditar">Ruta o URL HTTPS de la foto</label>
+    <input id="labFotoEditar" [value]="foto()" (input)="foto.set(fotoInput.value)" #fotoInput placeholder="/img/laboratorios/redes.jpg">
+    <small>Las imágenes locales van en frontend/public/img/laboratorios/.</small>
+    <img class="photo-preview" [src]="imagenSrc(foto())" (error)="manejarErrorImagen($event)" alt="Vista previa de la foto del laboratorio">
   </div>
   <button type="button" (click)="guardar()" [disabled]="guardando()">Guardar cambios</button>
   @if (mensaje()) { <p role="status">{{ mensaje() }}</p> }

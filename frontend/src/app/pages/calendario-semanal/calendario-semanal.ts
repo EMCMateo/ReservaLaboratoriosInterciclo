@@ -8,7 +8,7 @@ import {
   HorariosService,
   TipoBloqueo
 } from '../../core/services/horarios.service';
-import { Laboratorio } from '../../core/services/laboratorios.service';
+import { Laboratorio, laboratorioImagenSrc, usarImagenAlternativa } from '../../core/services/laboratorios.service';
 
 @Component({
   selector: 'app-calendario-semanal',
@@ -23,6 +23,7 @@ export class CalendarioSemanalPage {
 
   readonly laboratorios = signal<Laboratorio[]>([]);
   readonly labSeleccionado = signal<number | null>(null);
+  readonly laboratorioSeleccionado = computed(() => this.laboratorios().find((lab) => lab.lab_codigo === this.labSeleccionado()) ?? null);
   readonly fechaReferencia = signal<string>(this.obtenerFechaHoyLocal());
   readonly disponibilidad = signal<DisponibilidadSemanalResponse | null>(null);
   readonly cargando = signal<boolean>(false);
@@ -30,6 +31,9 @@ export class CalendarioSemanalPage {
 
   readonly esAdmin = computed(() => this.authService.usuarioActual()?.usu_rol === 'A');
   readonly diasCalendario = computed<DiaCalendario[]>(() => this.disponibilidad()?.calendario ?? []);
+
+  imagenSrc(foto: string | null): string { return laboratorioImagenSrc(foto); }
+  manejarErrorImagen(event: Event): void { usarImagenAlternativa(event); }
 
   constructor() {
     this.cargarLaboratorios();

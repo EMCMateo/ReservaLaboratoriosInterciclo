@@ -107,6 +107,15 @@
   color: #334155;
 }
 
+.lab-summary-photo {
+  width: 112px;
+  height: 78px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;

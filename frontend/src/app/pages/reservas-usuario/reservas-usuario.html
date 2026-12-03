@@ -119,6 +119,13 @@
       </div>
     </div>
 
+    @if (laboratorioSeleccionado(); as lab) {
+      <div class="selected-lab-photo">
+        <img [src]="imagenSrc(lab.lab_foto_url)" (error)="manejarErrorImagen($event)" [alt]="'Foto de ' + lab.lab_nombre">
+        <div><strong>{{ lab.lab_nombre }}</strong><span>{{ lab.ubi_edificio }}, piso {{ lab.ubi_piso }} · Capacidad {{ lab.lab_capacidad }}</span></div>
+      </div>
+    }
+
     <div class="actions-bar">
       <button type="button" class="btn-primary" [disabled]="cargando()" (click)="enviarReserva()">
         {{ cargando() ? 'Procesando...' : esDocente() ? 'Enviar solicitud' : 'Confirmar reserva' }}

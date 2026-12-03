@@ -27,6 +27,22 @@ export interface LaboratoriosResponse { ok: boolean; laboratorios: Laboratorio[]
 export interface LaboratorioMutationResponse { ok: boolean; mensaje: string; laboratorio: Laboratorio; }
 export interface OperacionResponse { ok: boolean; mensaje: string; }
 
+export const LABORATORIO_IMAGEN_FALLBACK = '/img/laboratorios/placeholder.svg';
+
+export function laboratorioImagenSrc(foto: string | null | undefined): string {
+  const valor = foto?.trim();
+  if (!valor) return LABORATORIO_IMAGEN_FALLBACK;
+  if (/^https:\/\//i.test(valor)) return valor;
+  return `/${valor.replace(/^\/+/, '')}`;
+}
+
+export function usarImagenAlternativa(event: Event): void {
+  const imagen = event.currentTarget as HTMLImageElement | null;
+  if (!imagen || imagen.dataset['fallbackApplied'] === 'true') return;
+  imagen.dataset['fallbackApplied'] = 'true';
+  imagen.src = LABORATORIO_IMAGEN_FALLBACK;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LaboratoriosService {
   private readonly http = inject(HttpClient);

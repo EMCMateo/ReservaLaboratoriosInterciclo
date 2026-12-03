@@ -66,6 +66,33 @@
   grid-column: 1 / -1;
 }
 
+.selected-lab-photo {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.selected-lab-photo img {
+  width: 120px;
+  height: 80px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 7px;
+  background: #e2e8f0;
+}
+
+.selected-lab-photo div { display: grid; gap: .3rem; }
+.selected-lab-photo span { color: #64748b; font-size: .82rem; }
+
+@media (max-width: 480px) {
+  .selected-lab-photo { align-items: flex-start; }
+  .selected-lab-photo img { width: 92px; height: 68px; }
+}
+
 .field label {
   font-size: 0.82rem;
   font-weight: 600;
